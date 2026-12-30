@@ -1,0 +1,23 @@
+[package]
+name = "dev_improved_core"
+version = "2.3.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+# Not "abort": lib.rs catches panics, so a bug can't take the game down.
+panic = "unwind"
+
+[profile.dev]
+opt-level = 2
