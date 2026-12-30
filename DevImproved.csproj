@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- dotnet build -c Release makes one DLL. The mod is in core (Rust), packed inside Bridge (C#), which is what BepInEx loads. -->
+  <PropertyGroup>
+    <AssemblyName>DevImproved</AssemblyName>
+    <RootNamespace>DevImproved</RootNamespace>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>2.3.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <CargoTarget>$(MSBuildProjectDirectory)\obj\cargo</CargoTarget>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <DebugType>none</DebugType>
+    <!-- Override on the command line if your folders differ: -p:GameDir="..." -p:BepInExDir="..." -->
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag</GameDir>
+    <Managed>$(GameDir)\Gorilla Tag_Data\Managed</Managed>
+    <BepInExDir Condition="'$(BepInExDir)' == '' And Exists('$(GameDir)\BepInEx\core\BepInEx.dll')">$(GameDir)\BepInEx\core</BepInExDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(USERPROFILE)\Downloads\DevCameraMod-1.2.0\DevCameraMod\DevCameraMod\bin\Release\netstandard2.0</BepInExDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\DevImproved.Resources.assets" LogicalName="DevImproved.Resources.assets" />
+    <EmbeddedResource Include="$(CargoTarget)\release\dev_improved_core.dll" LogicalName="dev_improved_core.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(BepInExDir)\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExDir)\0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="PhotonUnityNetworking" HintPath="$(Managed)\PhotonUnityNetworking.dll" Private="false" />
+    <Reference Include="Photon3Unity3D" HintPath="$(Managed)\Photon3Unity3D.dll" Private="false" />
+    <Reference Include="PhotonRealtime" HintPath="$(Managed)\PhotonRealtime.dll" Private="false" />
+    <Reference Include="PhotonVoice" HintPath="$(Managed)\PhotonVoice.dll" Private="false" />
+    <Reference Include="Unity.InputSystem" HintPath="$(Managed)\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.AssetBundleModule" HintPath="$(Managed)\UnityEngine.AssetBundleModule.dll" Private="false" />
+    <Reference Include="UnityEngine.AudioModule" HintPath="$(Managed)\UnityEngine.AudioModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(Managed)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.PhysicsModule" HintPath="$(Managed)\UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(Managed)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.VRModule" HintPath="$(Managed)\UnityEngine.VRModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(Managed)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(Managed)\UnityEngine.UIModule.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="core\**" />
+  </ItemGroup>
+  <Target Name="BuildCore" BeforeTargets="BeforeBuild">
+    <Exec Command="cargo build --release --target-dir &quot;$(CargoTarget)&quot;" WorkingDirectory="core" />
+    <!-- Left over from 2.0.0, when it was a separate file. -->
+    <Delete Files="$(OutDir)dev_improved_core.dll" />
+  </Target>
+</Project>
